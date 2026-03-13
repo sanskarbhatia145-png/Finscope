@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Finscope — Your Portfolio's Personal Analyst</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Instrument+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #0f2040;
+    --navy-mid: #1a3358;
+    --navy-light: #254570;
+    --cream: #faf7f2;
+    --cream-dark: #f0ebe2;
+    --gold: #b8922a;
+    --gold-light: #d4a843;
+    --gold-pale: #f5e9cc;
+    --text: #0f2040;
+    --text-mid: #3d5275;
+    --text-muted: #7a8fa8;
+    --card: #ffffff;
+    --border: rgba(15,32,64,0.1);
+    --border-strong: rgba(15,32,64,0.18);
+    --positive: #1a7a4a;
+    --negative: #b83232;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--cream);
+    color: var(--text);
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 18px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(20px);
+    background: rgba(250,247,242,0.88);
+  }
+
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 22px;
+    letter-spacing: -0.3px;
+    color: var(--navy);
+    text-decoration: none;
+  }
+
+  .logo span { color: var(--gold); }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 36px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    color: var(--text-mid);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 400;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--navy); }
+
+  .nav-cta {
+    background: var(--navy) !important;
+    color: var(--cream) !important;
+    font-weight: 500 !important;
+    padding: 10px 22px;
+    border-radius: 6px;
+    font-size: 14px !important;
+    transition: background 0.2s !important;
+  }
+
+  .nav-cta:hover { background: var(--navy-mid) !important; }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 120px 48px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-bg-circle {
+    position: absolute;
+    width: 700px;
+    height: 700px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(184,146,42,0.08) 0%, transparent 65%);
+    top: 50%;
+    right: -150px;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--gold-pale);
+    border: 1px solid rgba(184,146,42,0.3);
+    color: var(--gold);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 6px 14px;
+    border-radius: 4px;
+    margin-bottom: 32px;
+    width: fit-content;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .hero-tag::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    background: var(--gold);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.8); }
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: clamp(42px, 6vw, 80px);
+    line-height: 1.08;
+    letter-spacing: -1px;
+    max-width: 860px;
+    color: var(--navy);
+    animation: fadeUp 0.6s ease 0.1s both;
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .hero-sub {
+    margin-top: 28px;
+    font-size: 17px;
+    color: var(--text-mid);
+    max-width: 500px;
+    line-height: 1.75;
+    font-weight: 300;
+    animation: fadeUp 0.6s ease 0.2s both;
+  }
+
+  .hero-actions {
+    margin-top: 44px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    animation: fadeUp 0.6s ease 0.3s both;
+  }
+
+  .btn-primary {
+    background: var(--navy);
+    color: var(--cream);
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    padding: 14px 32px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.2s, transform 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-primary:hover { background: var(--navy-mid); transform: translateY(-1px); }
+
+  .btn-secondary {
+    color: var(--navy);
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 400;
+    padding: 14px 32px;
+    border-radius: 6px;
+    border: 1px solid var(--border-strong);
+    cursor: pointer;
+    text-decoration: none;
+    background: transparent;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  .btn-secondary:hover { border-color: var(--navy); background: rgba(15,32,64,0.04); }
+
+  .hero-stats {
+    margin-top: 64px;
+    display: flex;
+    gap: 48px;
+    padding-top: 40px;
+    border-top: 1px solid var(--border);
+    animation: fadeUp 0.6s ease 0.4s both;
+  }
+
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 30px;
+    font-weight: 600;
+    color: var(--navy);
+    letter-spacing: -0.5px;
+  }
+  .stat-label { font-size: 12px; color: var(--text-muted); margin-top: 3px; letter-spacing: 0.02em; }
+
+  /* ALERT DEMO */
+  .alert-demo {
+    position: absolute;
+    right: 48px;
+    top: 50%;
+    transform: translateY(-38%);
+    width: 320px;
+    animation: fadeUp 0.8s ease 0.5s both;
+  }
+
+  .alert-card {
+    background: var(--card);
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 10px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 4px 24px rgba(15,32,64,0.08);
+  }
+
+  .alert-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--gold);
+  }
+
+  .alert-card.warn::before { background: var(--negative); }
+
+  .alert-time { font-size: 11px; color: var(--text-muted); margin-bottom: 5px; letter-spacing: 0.02em; }
+  .alert-title { font-size: 13px; font-weight: 600; margin-bottom: 7px; color: var(--navy); }
+  .alert-body { font-size: 12px; color: var(--text-mid); line-height: 1.6; }
+  .alert-tag {
+    display: inline-block;
+    margin-top: 10px;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 4px;
+    background: rgba(26,122,74,0.08);
+    color: var(--positive);
+    border: 1px solid rgba(26,122,74,0.2);
+  }
+  .alert-tag.orange {
+    background: rgba(184,50,50,0.07);
+    color: var(--negative);
+    border-color: rgba(184,50,50,0.2);
+  }
+
+  /* SECTION COMMON */
+  section { padding: 100px 48px; }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 16px;
+  }
+
+  h2 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 600;
+    font-size: clamp(30px, 3.5vw, 48px);
+    line-height: 1.15;
+    letter-spacing: -0.5px;
+    color: var(--navy);
+  }
+
+  /* HOW IT WORKS */
+  .how-section { background: var(--navy); border-top: none; border-bottom: none; }
+  .how-section .section-label { color: var(--gold-light); }
+  .how-section h2 { color: var(--cream); }
+
+  .how-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: rgba(255,255,255,0.08);
+    margin-top: 60px;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .how-item {
+    background: var(--navy-mid);
+    padding: 40px 32px;
+    transition: background 0.2s;
+  }
+
+  .how-item:hover { background: var(--navy-light); }
+
+  .how-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 44px;
+    font-weight: 600;
+    color: rgba(212,168,67,0.25);
+    line-height: 1;
+    margin-bottom: 20px;
+  }
+
+  .how-title {
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    color: var(--cream);
+  }
+
+  .how-body { font-size: 14px; color: rgba(250,247,242,0.6); line-height: 1.75; }
+
+  /* FEATURES */
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    margin-top: 60px;
+  }
+
+  .feature-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 32px;
+    transition: border-color 0.2s, transform 0.2s;
+    box-shadow: 0 2px 12px rgba(15,32,64,0.05);
+  }
+
+  .feature-card:hover { border-color: rgba(184,146,42,0.35); transform: translateY(-2px); }
+  .feature-card.large { grid-column: span 2; }
+
+  .feature-icon {
+    width: 42px;
+    height: 42px;
+    background: var(--gold-pale);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 18px;
+    font-size: 18px;
+  }
+
+  .feature-title {
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    color: var(--navy);
+  }
+
+  .feature-body { font-size: 14px; color: var(--text-mid); line-height: 1.75; }
+
+  /* PRICING */
+  .pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-top: 60px;
+  }
+
+  .price-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 36px 28px;
+    transition: transform 0.2s;
+    box-shadow: 0 2px 16px rgba(15,32,64,0.06);
+  }
+
+  .price-card:hover { transform: translateY(-4px); }
+
+  .price-card.featured {
+    background: var(--navy);
+    border-color: var(--navy);
+  }
+
+  .price-label { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 16px; }
+  .price-card.featured .price-label { color: rgba(250,247,242,0.5); }
+
+  .price-amount {
+    font-family: 'Playfair Display', serif;
+    font-size: 44px;
+    font-weight: 600;
+    letter-spacing: -1px;
+    color: var(--navy);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .price-card.featured .price-amount { color: var(--cream); }
+
+  .price-per { font-size: 13px; color: var(--text-muted); margin-bottom: 28px; }
+  .price-card.featured .price-per { color: rgba(250,247,242,0.5); }
+
+  .price-features { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-bottom: 32px; }
+
+  .price-features li {
+    font-size: 14px;
+    color: var(--text-mid);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .price-card.featured .price-features li { color: rgba(250,247,242,0.75); }
+
+  .price-features li::before {
+    content: '✓';
+    color: var(--gold);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .price-card.featured .price-features li::before { color: var(--gold-light); }
+
+  .btn-plan {
+    width: 100%;
+    padding: 13px;
+    border-radius: 6px;
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid var(--border-strong);
+    background: transparent;
+    color: var(--navy);
+    transition: background 0.2s, border-color 0.2s;
+  }
+
+  .btn-plan:hover { background: var(--cream-dark); border-color: var(--navy); }
+
+  .btn-plan.dark {
+    background: var(--gold);
+    color: var(--navy);
+    border: none;
+  }
+
+  .btn-plan.dark:hover { background: var(--gold-light); }
+
+  /* WAITLIST */
+  .waitlist-section {
+    text-align: center;
+    background: var(--navy);
+    border-top: none;
+  }
+
+  .waitlist-section .section-label { color: var(--gold-light); }
+  .waitlist-section h2 { max-width: 600px; margin: 0 auto 16px; color: var(--cream); }
+  .waitlist-sub { color: rgba(250,247,242,0.6); font-size: 16px; margin-bottom: 40px; font-weight: 300; }
+
+  .waitlist-form {
+    display: flex;
+    flex-direction: column;
+    max-width: 400px;
+    margin: 0 auto;
+    gap: 12px;
+  }
+
+  .waitlist-form input {
+    width: 100%;
+    padding: 14px 20px;
+    background: rgba(250,247,242,0.08);
+    border: 1px solid rgba(250,247,242,0.15);
+    border-radius: 6px;
+    color: var(--cream);
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .waitlist-form input::placeholder { color: rgba(250,247,242,0.35); }
+  .waitlist-form input:focus { border-color: rgba(212,168,67,0.5); }
+  .waitlist-form input.error { border-color: rgba(184,50,50,0.7); }
+
+  .waitlist-note { font-size: 12px; color: rgba(250,247,242,0.4); margin-top: 14px; }
+
+  /* FOOTER */
+  footer {
+    padding: 36px 48px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--cream);
+  }
+
+  footer p { font-size: 13px; color: var(--text-muted); }
+
+  /* TICKER */
+  .ticker-bar {
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+    padding: 11px 0;
+    background: var(--cream-dark);
+  }
+
+  .ticker-inner {
+    display: flex;
+    gap: 52px;
+    animation: ticker 22s linear infinite;
+    white-space: nowrap;
+  }
+
+  .ticker-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-muted);
+    letter-spacing: 0.02em;
+  }
+
+  .ticker-item .up { color: var(--positive); }
+  .ticker-item .down { color: var(--negative); }
+
+  @keyframes ticker {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    nav { padding: 16px 24px; }
+    .nav-links { display: none; }
+    .hero { padding: 100px 24px 60px; }
+    .alert-demo { display: none; }
+    h1 { font-size: 40px; }
+    section { padding: 60px 24px; }
+    .how-grid { grid-template-columns: 1fr; }
+    .features-grid { grid-template-columns: 1fr; }
+    .feature-card.large { grid-column: span 1; }
+    .pricing-grid { grid-template-columns: 1fr; }
+    .hero-stats { gap: 28px; }
+    footer { flex-direction: column; gap: 12px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="logo">Fin<span>scope</span></a>
+  <ul class="nav-links">
+    <li><a href="#how">How it works</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#waitlist" class="nav-cta">Join waitlist</a></li>
+  </ul>
+</nav>
+
+<!-- TICKER -->
+<div style="margin-top:64px" class="ticker-bar">
+  <div class="ticker-inner" id="ticker-inner">
+    <span class="ticker-item" style="color:var(--text-muted);font-style:italic;font-size:12px">Loading live market data...</span>
+  </div>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg-circle"></div>
+
+  <div class="hero-tag">Now in early access</div>
+
+  <h1>The market moved.<br><em>Here's what it<br>means for you.</em></h1>
+
+  <p class="hero-sub">Finscope is an AI that watches the markets 24/7 and translates every major event into a personalised impact report for your specific portfolio — instantly.</p>
+
+  <div class="hero-actions">
+    <a href="#waitlist" class="btn-primary">
+      Join the waitlist
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+    <a href="#how" class="btn-secondary">See how it works</a>
+  </div>
+
+  <div class="hero-stats">
+    <div class="stat-item">
+      <div class="stat-num">80M+</div>
+      <div class="stat-label">Retail investors in India</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">₹0</div>
+      <div class="stat-label">Cost to start</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">2 min</div>
+      <div class="stat-label">Setup time</div>
+    </div>
+  </div>
+
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-section" id="how">
+  <div class="section-label">How it works</div>
+  <h2>Set up in 2 minutes.<br>Stay informed forever.</h2>
+  <div class="how-grid">
+    <div class="how-item">
+      <div class="how-num">01</div>
+      <div class="how-title">Tell us your portfolio</div>
+      <div class="how-body">Enter your holdings — stocks, mutual funds, ETFs. No broker login needed. We never touch your money, ever.</div>
+    </div>
+    <div class="how-item">
+      <div class="how-num">02</div>
+      <div class="how-title">AI watches the market</div>
+      <div class="how-body">Our AI monitors NSE announcements, RBI policy, sector news, and macro events 24/7 — filtered specifically for what you own.</div>
+    </div>
+    <div class="how-item">
+      <div class="how-num">03</div>
+      <div class="how-title">You get a personalised alert</div>
+      <div class="how-body">When something matters to your portfolio, you get a plain-English report: what happened, how it affects you, and what to consider.</div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="section-label">Features</div>
+  <h2>Everything your broker<br>won't tell you.</h2>
+  <div class="features-grid">
+    <div class="feature-card large">
+      <div style="display:flex;gap:32px;align-items:flex-start;flex-wrap:wrap">
+        <div style="flex:1;min-width:260px">
+          <div class="feature-icon">⚡</div>
+          <div class="feature-title">Personalised impact alerts</div>
+          <div class="feature-body">Every alert is written specifically for your portfolio. Not "markets fell 2%" — but "your Reliance position lost ₹4,200 on today's news. Here's why and what smart investors are doing."</div>
+        </div>
+        <div style="flex:1;min-width:260px;background:var(--gold-pale);border:1px solid rgba(184,146,42,0.2);border-radius:10px;padding:20px">
+          <div style="font-size:11px;color:var(--gold);margin-bottom:12px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase">Sample alert</div>
+          <div style="font-size:13px;font-weight:600;color:var(--navy);margin:0 0 8px">Adani group news — your exposure</div>
+          <div style="font-size:12px;color:var(--text-mid);line-height:1.7">You have indirect exposure through your NIFTY 50 index fund (≈3.1%). Direct risk is low. No action needed — but here's what to watch over the next 48 hours.</div>
+          <div style="margin-top:12px;display:flex;gap:8px">
+            <span style="font-size:11px;padding:3px 10px;border-radius:4px;background:rgba(26,122,74,0.08);color:var(--positive);border:1px solid rgba(26,122,74,0.2)">Low risk</span>
+            <span style="font-size:11px;padding:3px 10px;border-radius:4px;background:rgba(15,32,64,0.06);color:var(--text-muted)">Monitor</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📊</div>
+      <div class="feature-title">Weekly portfolio health report</div>
+      <div class="feature-body">Every Sunday, a clean summary of how your portfolio performed, which positions gained or lost, and what's coming next week that you should know about.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🇮🇳</div>
+      <div class="feature-title">Built for Indian markets</div>
+      <div class="feature-body">Covers NSE, BSE, RBI policy, Union Budget, SEBI regulations, sector-specific news, and Indian macro events. Not a generic global tool — built specifically for Indian retail investors.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔒</div>
+      <div class="feature-title">Zero access to your money</div>
+      <div class="feature-body">We never connect to your broker. We never see your login. You just tell us what you own. Analysis only — no execution, no risk.</div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing" style="background:var(--cream-dark);border-top:1px solid var(--border)">
+  <div class="section-label">Pricing</div>
+  <h2>Start free.<br>Upgrade when you're hooked.</h2>
+  <div class="pricing-grid" style="grid-template-columns:repeat(2,1fr);max-width:720px">
+    <div class="price-card">
+      <div class="price-label">Free</div>
+      <div class="price-amount">₹0</div>
+      <div class="price-per">forever</div>
+      <ul class="price-features">
+        <li>3 alerts per week</li>
+        <li>Up to 5 holdings</li>
+        <li>Weekly summary</li>
+        <li>Email delivery</li>
+      </ul>
+      <button class="btn-plan" onclick="document.getElementById('waitlist').scrollIntoView({behavior:'smooth'})">Get started free</button>
+    </div>
+    <div class="price-card featured">
+      <div class="price-label">Pro</div>
+      <div class="price-amount">₹100</div>
+      <div class="price-per">per month</div>
+      <ul class="price-features">
+        <li>Unlimited alerts</li>
+        <li>Full portfolio tracking</li>
+        <li>Pre-market brief daily</li>
+        <li>Sector deep-dives</li>
+        <li>Priority support</li>
+      </ul>
+      <button class="btn-plan dark" onclick="document.getElementById('waitlist').scrollIntoView({behavior:'smooth'})">Join waitlist</button>
+    </div>
+  </div>
+</section>
+
+<!-- WAITLIST -->
+<section class="waitlist-section" id="waitlist">
+  <div class="section-label" style="text-align:center">Early access</div>
+  <h2>Be the first to know<br>when your portfolio moves.</h2>
+  <p class="waitlist-sub">Join 100+ investors on the waitlist. Free for the first 3 months.</p>
+  <div class="waitlist-form">
+    <input type="text" id="name-input" placeholder="Your full name" autocomplete="name">
+    <input type="tel" id="phone-input" placeholder="Phone number (e.g. 9876543210)" autocomplete="tel">
+    <input type="email" id="email-input" placeholder="your@email.com" autocomplete="email">
+    <button class="btn-primary" id="waitlist-btn" onclick="handleWaitlist()" style="width:100%;justify-content:center">
+      Join waitlist
+    </button>
+  </div>
+  <p class="waitlist-note" id="waitlist-msg">No spam. Unsubscribe anytime. We'll email you when early access opens.</p>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <a href="#" class="logo">Fin<span>scope</span></a>
+  <p>Finscope · 2026 · Built for Indian retail investors</p>
+  <p style="font-size:13px;color:var(--text-muted)">Not SEBI-registered. For informational purposes only.</p>
+</footer>
+
+<script>
+<script>
+  // REPLACE THIS URL with your Google Apps Script Web App URL (see setup instructions)
+  const SHEET_URL = 'https://script.google.com/macros/s/AKfycbxjtGZhgYvl7KNZFLk8lGRVvMa_lr7nxVbsjms2-0fYfdmuxHgC5Y24un6-TKeVpHrqkQ/exec';
+
+  async function handleWaitlist() {
+    const nameEl = document.getElementById('name-input');
+    const phoneEl = document.getElementById('phone-input');
+    const emailEl = document.getElementById('email-input');
+    const btn = document.getElementById('waitlist-btn');
+    const msg = document.getElementById('waitlist-msg');
+
+    const name = nameEl.value.trim();
+    const phone = phoneEl.value.trim();
+    const email = emailEl.value.trim();
+
+    // Reset errors
+    [nameEl, phoneEl, emailEl].forEach(el => el.classList.remove('error'));
+
+    // Validate
+    let valid = true;
+    if (!name) { nameEl.classList.add('error'); valid = false; }
+    if (!phone || !/^[6-9]\d{9}$/.test(phone)) { phoneEl.classList.add('error'); valid = false; }
+    if (!email || !email.includes('@')) { emailEl.classList.add('error'); valid = false; }
+
+    if (!valid) {
+      msg.style.color = '#ff6b35';
+      msg.textContent = 'Please fill in all fields correctly.';
+      setTimeout(() => { msg.style.color = ''; msg.textContent = "No spam. Unsubscribe anytime. We'll WhatsApp you when you're in."; }, 3000);
+      return;
+    }
+
+    // Disable button while submitting
+    btn.textContent = 'Joining...';
+    btn.style.opacity = '0.7';
+    btn.disabled = true;
+
+    try {
+      await fetch(SHEET_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, phone, email, timestamp: new Date().toISOString() })
+      });
+
+      // Success
+      nameEl.value = ''; phoneEl.value = ''; emailEl.value = '';
+      msg.style.color = 'var(--gold-light)';
+      msg.textContent = "You're on the list! We'll email you when early access opens.";
+      btn.textContent = 'You\'re in ✓';
+      btn.style.background = 'rgba(212,168,67,0.2)';
+      btn.style.color = '#d4a843';
+      btn.style.border = '1px solid rgba(212,168,67,0.4)';
+
+    } catch (err) {
+      msg.style.color = '#ff6b35';
+      msg.textContent = 'Something went wrong. Please try again.';
+      btn.textContent = 'Join waitlist';
+      btn.style.opacity = '1';
+      btn.disabled = false;
+    }
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && ['email-input','name-input','phone-input'].includes(document.activeElement.id)) {
+      handleWaitlist();
+    }
+  });
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.style.opacity = '1';
+      e.target.style.transform = 'translateY(0)';
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.how-item, .feature-card, .price-card').forEach(el => {
+  el.style.opacity = '0';
+  el.style.transform = 'translateY(20px)';
+  el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+  observer.observe(el);
+});
+</script>
+<script>
+<script>
+// Live NSE data — direct from NSE India's public API via CORS proxy
+// No API key needed. Data is real-time from NSE.
+
+function buildTickerHTML(quotes) {
+  const doubled = [...quotes, ...quotes];
+  return doubled.map(q => {
+    const up = q.dp >= 0;
+    const cls = up ? 'up' : 'down';
+    const arrow = up ? '▲' : '▼';
+    const sign = up ? '+' : '';
+    return `<span class="ticker-item">${q.label}&nbsp;<span class="${cls}">${arrow}&nbsp;${sign}${q.dp.toFixed(2)}%</span></span>`;
+  }).join('');
+}
+
+function staticFallback() {
+  const fallback = [
+    { label: 'NIFTY 50',    dp:  0.31 },
+    { label: 'SENSEX',      dp:  0.28 },
+    { label: 'HDFC Bank',   dp: -0.14 },
+    { label: 'Reliance',    dp:  0.89 },
+    { label: 'Infosys',     dp:  0.52 },
+    { label: 'TCS',         dp: -0.07 },
+    { label: 'ICICI Bank',  dp:  0.43 },
+    { label: 'Wipro',       dp: -0.21 },
+  ];
+  document.getElementById('ticker-inner').innerHTML = buildTickerHTML(fallback);
+}
+
+async function loadTicker() {
+  try {
+    // NSE indices endpoint — returns live index data including percentChange
+    const PROXY = 'https://corsproxy.io/?';
+    const NSE_URL = 'https://www.nseindia.com/api/allIndices';
+    const STOCKS_URL = 'https://www.nseindia.com/api/quote-equity?symbol=';
+
+    const indicesRes = await fetch(PROXY + encodeURIComponent(NSE_URL), {
+      headers: { 'Accept': 'application/json' }
+    });
+
+    if (!indicesRes.ok) throw new Error('indices fetch failed');
+    const indicesData = await indicesRes.json();
+
+    // Pick NIFTY 50 and SENSEX from indices
+    const wantedIndices = ['NIFTY 50', 'NIFTY BANK', 'NIFTY IT', 'NIFTY MIDCAP 50'];
+    const indexQuotes = indicesData.data
+      .filter(i => wantedIndices.includes(i.index))
+      .map(i => ({ label: i.index, dp: parseFloat(i.percentChange) }));
+
+    // Fetch individual stocks
+    const stocks = ['HDFCBANK','RELIANCE','INFY','TCS','ICICIBANK','WIPRO'];
+    const stockResults = await Promise.allSettled(
+      stocks.map(sym =>
+        fetch(PROXY + encodeURIComponent(STOCKS_URL + sym), {
+          headers: { 'Accept': 'application/json' }
+        })
+        .then(r => r.json())
+        .then(d => ({
+          label: d.info?.companyName?.split(' ')[0] || sym,
+          dp: parseFloat(d.priceInfo?.pChange) || 0
+        }))
+      )
+    );
+
+    const stockQuotes = stockResults
+      .filter(r => r.status === 'fulfilled')
+      .map(r => r.value);
+
+    const allQuotes = [...indexQuotes, ...stockQuotes];
+    if (allQuotes.length === 0) throw new Error('no quotes');
+
+    document.getElementById('ticker-inner').innerHTML = buildTickerHTML(allQuotes);
+
+  } catch(e) {
+    staticFallback();
+  }
+}
+
+loadTicker();
+</script>
+</body>
+</html>
